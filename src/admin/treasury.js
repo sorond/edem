@@ -1,5 +1,6 @@
 import { callRpc, getTreasury } from '../api.js'
 import { formatMoney } from '../format.js'
+import { parseTreasuryAmount } from '../treasuryAmount.js'
 
 function showMessage(element, text, isError) {
   element.textContent = text
@@ -14,7 +15,7 @@ export function mountTreasury(container) {
     <form class="login__form" data-treasury-form style="max-width: 640px;">
       <p class="login__label" style="text-align: center;">КАЗНА ФРАКЦИИ: <span data-treasury-balance>—</span></p>
       <label class="login__label" for="treasury-amount">СУММА (СО ЗНАКОМ)</label>
-      <input class="input" id="treasury-amount" data-treasury-amount type="number" step="1" inputmode="numeric" placeholder="+1000 / -1000" required>
+      <input class="input" id="treasury-amount" data-treasury-amount type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="+1000 / -1000" required>
       <label class="login__label" for="treasury-comment">КОММЕНТАРИЙ</label>
       <input class="input" id="treasury-comment" data-treasury-comment type="text" autocomplete="off" required>
       <button class="btn" type="submit">ПРИМЕНИТЬ</button>
@@ -44,11 +45,10 @@ export function mountTreasury(container) {
     event.preventDefault()
     message.hidden = true
 
-    const raw = amountInput.value.trim()
-    const amount = Number(raw)
+    const amount = parseTreasuryAmount(amountInput.value)
     const comment = commentInput.value.trim()
 
-    if (raw === '' || !Number.isSafeInteger(amount) || amount === 0) {
+    if (amount === null) {
       showMessage(message, 'ВВЕДИТЕ ЦЕЛОЕ ЧИСЛО СО ЗНАКОМ', true)
       return
     }
